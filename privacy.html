@@ -24,23 +24,25 @@
 
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <link rel="icon" type="image/png" href="assets/images/output-onlinepngtools.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=13" />
-  <script defer src="assets/js/main.js?v=13"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=14" />
+  <script defer src="assets/js/main.js?v=14"></script>
 </head>
 <body data-cookie-consent>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="/" aria-label="Inner Hell Records home">
-        <img src="assets/images/Inner Hell Records Logo-3.png" alt="Inner Hell Records" />
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/#artist">Artist</a>
-        <a href="/#merch">Merch</a>
-        <a href="/#vinyl">Vinyl</a>
-        <a href="/links/">Links</a>
-      </nav>
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="/" aria-label="Inner Hell Records home">
+      <img src="assets/images/web/ihr-logo.webp" alt="Inner Hell Records" width="800" height="300" />
+    </a>
+    <nav class="nav__links" id="site-nav" aria-label="Primary">
+      <a href="/#artist">Vosforis</a>
+      <a href="/#merch">Merch</a>
+      <a href="/#vinyl">Vinyl</a>
+      <a href="/links/">Links</a>
+    </nav>
+    <div class="nav__right">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <a class="btn btn--sm" href="https://vosforis.bandcamp.com/album/cosmic-cenotaph" target="_blank" rel="noopener noreferrer">Buy the LP</a>
     </div>
   </header>
 
@@ -71,6 +73,7 @@
           <li>We do not take payments on this website. Purchases are made on the third-party pages that this website links to, such as Bandcamp, and we do not receive or store your payment details.</li>
           <li>This website is hosted on GitHub Pages, which may process technical data such as your IP address when you request a page, under GitHub's own privacy statement.</li>
           <li>The Instagram feed on our home page is loaded from Behold when the page opens, so Behold may receive technical data such as your IP address, under its own privacy policy.</li>
+          <li>The Decoherence video and the Bandcamp player on our home and artist pages are not loaded until you press play or pick a track. Once you do, they load from YouTube (youtube-nocookie.com) and Bandcamp, which may receive technical data such as your IP address and may set cookies, under their own privacy policies.</li>
           <li>Your cookie choice is stored in your browser's local storage. It stays on your device and is not sent to us.</li>
         </ul>
 
@@ -95,6 +98,7 @@
         <ul>
           <li>GitHub, which hosts this website under its own privacy statement.</li>
           <li><a href="https://behold.so/" target="_blank" rel="noopener noreferrer">Behold</a>, which supplies the Instagram feed on our home page under its own privacy policy.</li>
+          <li>YouTube and Bandcamp, which supply the video and audio players on our home and artist pages under their own privacy policies, only if you choose to load a player.</li>
           <li>Legal authorities, if required by law.</li>
         </ul>
         <p>
@@ -109,7 +113,7 @@
         <p>We retain personal data only for as long as necessary to fulfil the purposes for which it was collected. Support correspondence is retained for up to 24 months after the last communication, unless a longer period is required by law.</p>
 
         <h2>7. International transfers</h2>
-        <p>GitHub and Behold may process data outside the UK and the European Economic Area (EEA). Where they do, we rely on the safeguards they provide under UK GDPR and EU GDPR, such as an adequacy decision or standard contractual clauses.</p>
+        <p>GitHub, Behold and, if you load their players, YouTube and Bandcamp may process data outside the UK and the European Economic Area (EEA). Where they do, we rely on the safeguards they provide under UK GDPR and EU GDPR, such as an adequacy decision or standard contractual clauses.</p>
 
         <h2>8. Your rights</h2>
         <p>Under UK and EU data protection law, you have the right to:</p>
@@ -142,22 +146,22 @@
         <p>Email: <a href="mailto:innerhellrecords@gmail.com">innerhellrecords@gmail.com</a></p>
         <p>Inner Hell Records<br>128 City Road, London, United Kingdom</p>
 
-        <p class="legal-page__updated">Last updated: 5 November 2026</p>
+        <p class="legal-page__updated">Last updated: 12 November 2026</p>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Inner Hell Records</p>
-      <p><a href="mailto:innerhellrecords@gmail.com">innerhellrecords@gmail.com</a></p>
-      <p>128 City Road, London, United Kingdom</p>
-      <ul class="footer-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/privacy.html">Privacy</a></li>
-        <li><a href="/terms.html">Terms</a></li>
-      </ul>
-    </div>
+  <footer class="foot wrap">
+    <img class="foot__logo" src="assets/images/web/ihr-logo.webp" alt="Inner Hell Records" loading="lazy" width="800" height="300" />
+    <p class="foot__slogan">Extreme metal from London.</p>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/artist.html">Vosforis</a></li>
+      <li><a href="/links/">Links</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+    <p class="dim small">Inner Hell Records · 128 City Road, London, United Kingdom · <a href="mailto:innerhellrecords@gmail.com">innerhellrecords@gmail.com</a></p>
   </footer>
 </body>
 </html>

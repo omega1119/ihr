@@ -71,5 +71,14 @@ ihr-specific overrides, not the shared ones.
   custom domain, serving at `gitc.digital/ihr/`. Canonical URLs, `og:url`, the sitemap
   and `llms.txt` all assume `innerhellrecords.co.uk`. Do not "fix" either side without
   asking.
+- `index.html` and `artist.html` are long scroll pages modelled on janohitekno.com:
+  pinned hero, pinned sideways panel track, a scroll-scrubbed LP that slides out of
+  its sleeve, parallax grid, drifting strips and a full-screen CTA. See
+  `.github/instructions/js.instructions.md` for the `data-*` and CSS-variable
+  contracts. Privacy, terms and the links page only share the nav and footer.
+- Page images come from `assets/images/web/` (resized WebP copies of the originals
+  in `assets/images/`). The originals stay, because `og:image`, JSON-LD and the
+  links page point at them. Add a new web copy rather than linking a multi-MB
+  original from a page.
 - Cache-busting: CSS and JS are referenced with a `?v=N` query string. Bump it when
   you change `styles.css` or `main.js`.

@@ -1,6 +1,8 @@
 (function () {
-  const menuToggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.site-nav');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const menuToggle = document.querySelector('.nav__toggle');
+  const nav = document.querySelector('.nav__links');
 
   if (menuToggle && nav) {
     menuToggle.addEventListener('click', function () {
@@ -84,28 +86,192 @@
 
   initCookieConsent();
 
-  const revealNodes = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && revealNodes.length) {
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    revealNodes.forEach(function (node) {
-      observer.observe(node);
+  // ── Reveals ──────────────────────────────────────────────
+  // .reveal fades up; .reveal-lines slides each child <span> up in turn.
+  function initReveals() {
+    document.querySelectorAll('.reveal-lines > span').forEach(function (span) {
+      const inner = document.createElement('i');
+      while (span.firstChild) inner.appendChild(span.firstChild);
+      span.appendChild(inner);
     });
-  } else {
-    revealNodes.forEach(function (node) {
-      node.classList.add('is-visible');
+    document.querySelectorAll('.reveal-lines').forEach(function (el) {
+      el.querySelectorAll(':scope > span > i').forEach(function (inner, n) {
+        inner.style.transitionDelay = n * 90 + 'ms';
+      });
+    });
+
+    const nodes = Array.prototype.slice.call(document.querySelectorAll('.reveal, .reveal-lines'));
+    if (!nodes.length) return;
+    if (!('IntersectionObserver' in window) || reduceMotion) {
+      nodes.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+
+    document.documentElement.classList.add('io');
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    nodes.forEach(function (el) { observer.observe(el); });
+
+    // Safety net for anything already scrolled past (deep links, fast flings).
+    function sweep() {
+      const h = window.innerHeight;
+      nodes.forEach(function (el) {
+        if (el.classList.contains('in')) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < h) el.classList.add('in');
+      });
+    }
+    let pending = 0;
+    window.addEventListener('scroll', function () {
+      if (!pending) pending = setTimeout(function () { pending = 0; sweep(); }, 150);
+    }, { passive: true });
+    window.addEventListener('load', function () { setTimeout(sweep, 600); });
+  }
+
+  // ── Click-to-load players ────────────────────────────────
+  // Nothing is requested from YouTube or Bandcamp until the visitor presses play.
+  function initPlayers() {
+    document.querySelectorAll('[data-yt]').forEach(function (box) {
+      box.addEventListener('click', function () {
+        if (box.querySelector('iframe')) return;
+        const frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + box.dataset.yt + '?autoplay=1&rel=0&modestbranding=1';
+        frame.title = box.dataset.ytTitle || 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        box.appendChild(frame);
+        const play = box.querySelector('.yt__play');
+        if (play) play.remove();
+      });
+    });
+
+    document.querySelectorAll('[data-bc-album]').forEach(function (section) {
+      const player = section.querySelector('.player');
+      const buttons = section.querySelectorAll('[data-bc-track]');
+      if (!player) return;
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          const frame = document.createElement('iframe');
+          frame.src = 'https://bandcamp.com/EmbeddedPlayer/album=' + section.dataset.bcAlbum +
+            '/size=large/bgcol=0c0c0c/linkcol=d31919/tracklist=false/artwork=small/track=' +
+            btn.dataset.bcTrack + '/transparent=true/';
+          frame.title = 'Bandcamp player: ' + btn.dataset.bcTitle;
+          frame.setAttribute('seamless', '');
+          player.innerHTML = '';
+          player.appendChild(frame);
+          player.classList.add('is-loaded');
+        });
+      });
     });
   }
+
+  // ── Scroll engine ────────────────────────────────────────
+  // Pinned sections ([data-pin]) get their scroll progress (0..1) as --p.
+  // The horizontal track, LP scrub captions, parallax ([data-speed]) and
+  // drifting strips ([data-drift]) are all driven from the same rAF tick.
+  function initScroll() {
+    const header = document.getElementById('nav');
+    const hasHero = !!document.querySelector('.hero');
+    if (header && !hasHero) header.classList.add('is-solid');
+
+    const pins = Array.prototype.slice.call(document.querySelectorAll('[data-pin]'));
+    const hscroll = document.querySelector('.hscroll');
+    const track = hscroll && hscroll.querySelector('.hscroll__track');
+    const scrub = document.querySelector('.scrub');
+    const caps = scrub ? Array.prototype.slice.call(scrub.querySelectorAll('.cap')) : [];
+    const parallax = Array.prototype.slice.call(document.querySelectorAll('[data-speed]'));
+    const drifts = Array.prototype.slice.call(document.querySelectorAll('[data-drift]'));
+    const noParallax = window.matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
+    const PARALLAX_MAX = 48;
+
+    if (!header && !pins.length && !parallax.length && !drifts.length) return;
+
+    function progress(el) {
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      return Math.min(1, Math.max(0, -r.top / (total || 1)));
+    }
+
+    let ticking = false;
+
+    function frame() {
+      ticking = false;
+      const vh = window.innerHeight;
+      if (header && hasHero) header.classList.toggle('is-solid', window.scrollY > vh * 0.8);
+      if (reduceMotion) return;
+
+      pins.forEach(function (el) {
+        el.style.setProperty('--p', progress(el).toFixed(4));
+      });
+
+      if (hscroll && track) {
+        const dist = Math.max(0, track.scrollWidth - window.innerWidth);
+        track.style.setProperty('--x', (progress(hscroll) * dist).toFixed(1));
+      }
+
+      if (scrub && caps.length) {
+        const sp = progress(scrub);
+        caps.forEach(function (cap, i) {
+          cap.classList.toggle('on', sp >= (i / caps.length) * 0.9 + 0.02);
+        });
+      }
+
+      if (!noParallax.matches) {
+        parallax.forEach(function (el) {
+          const own = el._py || 0;
+          const r = el.getBoundingClientRect();
+          const top = r.top - own;
+          if (r.bottom - own < -200 || top > vh + 200) return;
+          const centre = top + r.height / 2 - vh / 2;
+          const py = Math.max(-PARALLAX_MAX, Math.min(PARALLAX_MAX, centre * parseFloat(el.dataset.speed)));
+          el._py = el.classList.contains('g') ? py : 0;
+          el.style.setProperty('--py', py.toFixed(1) + 'px');
+        });
+      }
+
+      drifts.forEach(function (row) {
+        const section = row.parentElement;
+        const r = section.getBoundingClientRect();
+        if (r.top > vh || r.bottom < 0) return;
+        const max = Math.max(0, row.scrollWidth - window.innerWidth);
+        const t = Math.min(1, Math.max(0, 1 - r.bottom / (vh + r.height)));
+        row.style.setProperty('--cx', (-max * t).toFixed(1));
+      });
+    }
+
+    function request() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(frame);
+      }
+    }
+
+    function resetParallax() {
+      if (!noParallax.matches) return;
+      parallax.forEach(function (el) {
+        el._py = 0;
+        el.style.removeProperty('--py');
+      });
+    }
+
+    if (noParallax.addEventListener) noParallax.addEventListener('change', resetParallax);
+    resetParallax();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
+    frame();
+  }
+
+  initReveals();
+  initPlayers();
+  initScroll();
 
   const feedContainer = document.getElementById('instagram-feed');
   if (!feedContainer) {
