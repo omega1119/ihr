@@ -1,8 +1,8 @@
 # Review checklist
 
 Questions to put to a diff before calling it done. Review in a fresh context, or hand the
-diff to a second agent (the planner agent can do this), because the author reads what they
-meant to write, not what is on the page.
+diff to a second agent (a `plan-*` worker behind a `route-*` agent can do this), because
+the author reads what they meant to write, not what is on the page.
 
 ## Code
 
